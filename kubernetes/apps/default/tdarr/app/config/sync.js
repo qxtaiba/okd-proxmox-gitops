@@ -30,6 +30,7 @@ const ARR = {
   radarr: { url: "http://radarr.default.svc.cluster.local:7878", key: process.env.RADARR_API_KEY },
   sonarr: { url: "http://sonarr.default.svc.cluster.local:8989", key: process.env.SONARR_API_KEY },
 }
+const PLEX = { url: "http://plex.default.svc.cluster.local:32400", token: process.env.PLEX_TOKEN }
 // Processing window, local time (TZ=Asia/Dubai). Was 01:00-07:00 to keep
 // remux I/O off the NAS's single HDD while people watch; now every hour so new
 // files are cleaned up within ~a day of import (the flow still waits until a
@@ -117,6 +118,37 @@ module.exports = async (args) => {
 };
 `
 
+// Plex keeps its own copy of each file's track list. After a remux its scanner
+// updates the size but not the tracks, so picking a subtitle requests a track
+// index from the old layout and nothing shows. Ask Plex to analyse the file
+// again. Best effort: a failure here never fails the job.
+const PLEX_ANALYZE = String.raw`
+module.exports = async (args) => {
+  const file = args.originalLibraryFile._id;
+  const done = (m) => { args.jobLog('plex: ' + m); return { outputFileObj: args.inputFileObj, outputNumber: 1, variables: args.variables }; };
+  const call = async (method, path) => {
+    const sep = path.includes('?') ? '&' : '?';
+    const r = await fetch('__PLEX_URL__' + path + sep + 'X-Plex-Token=__PLEX_TOKEN__',
+      { method, headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error(method + ' ' + path.split('?')[0] + ' -> ' + r.status);
+    return method === 'GET' ? r.json() : null;
+  };
+  try {
+    const secs = (await call('GET', '/library/sections')).MediaContainer.Directory || [];
+    const sec = secs.find((d) => (d.Location || []).some((l) => file.startsWith(l.path + '/')));
+    if (!sec) return done('no library holds ' + file);
+    const type = sec.type === 'show' ? 4 : 1;
+    const items = (await call('GET', '/library/sections/' + sec.key + '/all?type=' + type)).MediaContainer.Metadata || [];
+    const item = items.find((m) => (m.Media || []).some((md) => (md.Part || []).some((pt) => pt.file === file)));
+    if (!item) return done('item not found for ' + file);
+    await call('PUT', '/library/metadata/' + item.ratingKey + '/analyze');
+    return done('re-analysing ' + item.ratingKey);
+  } catch (e) {
+    return done('analyse failed (ignored): ' + e.message);
+  }
+};
+`
+
 const UNCHANGED = String.raw`
 module.exports = async (args) => {
   const fs = require('fs');
@@ -154,6 +186,9 @@ function buildFlow(id, name, arrKind) {
   if (arrKind)
     node("notify", "notifyRadarrOrSonarr", "Tell " + arrKind + " to rescan",
       { arr: arrKind, arr_api_key: ARR[arrKind].key, arr_host: ARR[arrKind].url }, 400, 1000)
+  if (arrKind)
+    node("plex", "customFunction", "Tell Plex to re-read the tracks",
+      { code: PLEX_ANALYZE.replace("__PLEX_URL__", PLEX.url).replace("__PLEX_TOKEN__", PLEX.token) }, 400, 1100)
   node("onerr", "onFlowError", "On error", {}, 1200, 100)
   node("fail", "failFlow", "Fail: original untouched", {}, 1200, 200)
 
@@ -174,6 +209,7 @@ function buildFlow(id, name, arrKind) {
   edge("unchanged", "replace", "1")
   edge("unchanged", "fail", "2")
   if (arrKind) edge("replace", "notify")
+  if (arrKind) edge("notify", "plex")
   edge("onerr", "fail")
   return { _id: id, name, description: "Lossless: drop non-English audio/subtitles (stream copy, never re-encodes). Managed by tdarr-config.",
     tags: "", flowPlugins, flowEdges }
