@@ -51,6 +51,11 @@ spec:
                     secretKeyRef:
                       name: devopsarr-secrets
                       key: sonarr_api_key
+                - name: PLEX_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: devopsarr-secrets
+                      key: plex_token
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
