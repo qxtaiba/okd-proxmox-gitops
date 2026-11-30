@@ -154,12 +154,14 @@ spec:
           limits:
             memory: 2Gi
         mgr:
-          # measured ~255Mi per mgr
+          # measured ~255Mi per mgr. On 21.2.0 the prometheus module leaks
+          # ~8MiB/min in the active mgr, which hit 1Gi every ~100 min; 2Gi
+          # stretches that to ~3.5h until upstream fixes it.
           requests:
             cpu: 100m
             memory: 384Mi
           limits:
-            memory: 1Gi
+            memory: 2Gi
         # The log-collector sidecar rides on every ceph daemon pod and was
         # requesting ~1.46GiB in aggregate to use 0.02GiB. Biggest single
         # source of phantom reservation in the cluster.
