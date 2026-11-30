@@ -5,7 +5,9 @@
 // Policy: lossless cleanup only, never a video re-encode.
 //   - remove audio tracks that are not English, unless the title's original
 //     language is not English (then all audio is kept)
-//   - remove subtitle tracks that are not English (forced tracks stay)
+//   - remove subtitle tracks that are not English, forced ones included: a
+//     foreign forced track is often flagged default, so players auto-select it
+//     and hide the English tracks
 //   - untagged/undetermined tracks always stay; attachments (fonts) stay
 //   - only when an English track of that type exists
 // Safety: skip hardlinked files (still seeding), non-MKV files (a container
@@ -98,7 +100,6 @@ module.exports = async (args) => {
     if (!set.some(isEng)) return; // no English track of this type: keep everything
     for (const s of set) {
       if (isEng(s) || isUnd(s)) continue;
-      if (type === 'subtitle' && s.disposition && s.disposition.forced) continue;
       s.removed = true;
       removed.push(type + ':' + lang(s));
     }
