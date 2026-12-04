@@ -118,6 +118,9 @@ spec:
                   curl -fsS -o /dev/null -c "${jar}" --data-urlencode "username=${QBT_USERNAME}" \
                     --data-urlencode "password=${QBT_PASSWORD}" "${QBT_URL}/api/v2/auth/login"
                   grep -q SID "${jar}" || { echo "qbittorrent: login failed"; exit 1; }
+                  # The WebUI used to skip login for every RFC1918 subnet, i.e. the
+                  # whole LAN and every pod. Only 127.0.0.1 stays exempt: gluetun's
+                  # port-forward hook and the in-pod probes call it that way.
                   # Public trackers: pull the curated ngosang list into every
                   # torrent and announce to all of them, re-announcing whenever
                   # gluetun's forwarded port/address changes.
@@ -133,10 +136,13 @@ spec:
                     "reannounce_when_address_changed": true,
                     "merge_trackers": true,
                     "max_connec": 600,
-                    "max_connec_per_torrent": 150
+                    "max_connec_per_torrent": 150,
+                    "bypass_auth_subnet_whitelist_enabled": false,
+                    "bypass_local_auth": true
                   }'
                   curl -fsS -b "${jar}" "${QBT_URL}/api/v2/app/preferences" \
-                    | grep -q '"save_path":"/media/downloads/torrents"' \
+                    | grep '"save_path":"/media/downloads/torrents"' \
+                    | grep -q '"bypass_auth_subnet_whitelist_enabled":false' \
                     || { echo "qbittorrent: preferences not applied"; exit 1; }
                   echo "qbittorrent: preferences applied"
               securityContext:
