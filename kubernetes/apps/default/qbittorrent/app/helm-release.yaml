@@ -208,36 +208,36 @@ spec:
                     - /bin/sh
                     - -c
                     - rm -f /config/qBittorrent/lockfile /config/qBittorrent/ipc-socket
+            # Probes exec inside the pod against 127.0.0.1: the WebUI requires a
+            # login from every other address, and a kubelet httpGet arrives from
+            # the node's pod-network IP, so it would get 403 and restart-loop.
             probes:
               liveness:
                 enabled: true
                 custom: true
                 spec:
-                  httpGet:
-                    path: /api/v2/app/version
-                    port: 8080
+                  exec:
+                    command: [wget, -qO, /dev/null, 'http://127.0.0.1:8080/api/v2/app/version']
                   initialDelaySeconds: 0
                   periodSeconds: 10
-                  timeoutSeconds: 1
+                  timeoutSeconds: 3
                   failureThreshold: 3
               readiness:
                 enabled: true
                 custom: true
                 spec:
-                  httpGet:
-                    path: /api/v2/app/version
-                    port: 8080
+                  exec:
+                    command: [wget, -qO, /dev/null, 'http://127.0.0.1:8080/api/v2/app/version']
                   initialDelaySeconds: 0
                   periodSeconds: 10
-                  timeoutSeconds: 1
+                  timeoutSeconds: 3
                   failureThreshold: 3
               startup:
                 enabled: true
                 custom: true
                 spec:
-                  httpGet:
-                    path: /api/v2/app/version
-                    port: 8080
+                  exec:
+                    command: [wget, -qO, /dev/null, 'http://127.0.0.1:8080/api/v2/app/version']
                   failureThreshold: 30
                   periodSeconds: 10
             securityContext:
