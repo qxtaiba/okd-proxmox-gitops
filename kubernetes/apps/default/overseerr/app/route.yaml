@@ -7,11 +7,11 @@ metadata:
   labels:
     ingress: grappleberry
   annotations:
-    # Kept for documentation only: external-dns ignores this for OpenShift
-    # Routes and publishes the Route's routerCanonicalHostname instead. The
-    # tunnel is reached because router-grappleberry.grappleberry.xyz now
-    # CNAMEs to it (see cloudflared/dnsendpoint.yaml).
-    external-dns.alpha.kubernetes.io/target: external.grappleberry.xyz
+    # Required: external-dns runs with --annotation-filter on this key, so a
+    # Route without it is never published. The value itself is ignored for
+    # Routes -- external-dns CNAMEs to the Route's routerCanonicalHostname,
+    # which cloudflared/dnsendpoint.yaml points at the tunnel.
+    external-dns.alpha.kubernetes.io/target: router-grappleberry.grappleberry.xyz
 spec:
   host: overseerr.grappleberry.xyz
   port:
@@ -32,11 +32,11 @@ metadata:
   labels:
     ingress: grappleberry
   annotations:
-    # Kept for documentation only: external-dns ignores this for OpenShift
-    # Routes and publishes the Route's routerCanonicalHostname instead. The
-    # tunnel is reached because router-grappleberry.grappleberry.xyz now
-    # CNAMEs to it (see cloudflared/dnsendpoint.yaml).
-    external-dns.alpha.kubernetes.io/target: external.grappleberry.xyz
+    # Required: external-dns runs with --annotation-filter on this key, so a
+    # Route without it is never published. The value itself is ignored for
+    # Routes -- external-dns CNAMEs to the Route's routerCanonicalHostname,
+    # which cloudflared/dnsendpoint.yaml points at the tunnel.
+    external-dns.alpha.kubernetes.io/target: router-grappleberry.grappleberry.xyz
 spec:
   host: requests.grappleberry.xyz
   port:
