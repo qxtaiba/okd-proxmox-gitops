@@ -37,7 +37,7 @@ spec:
               # is included so Route/haproxy-proxied connections (source IP =
               # router pod) stay local too. Applied by the image entrypoint
               # on every start, so it also survives config-PVC restores.
-              PLEX_PREFERENCE_LAN_NETWORKS: LanNetworksBandwidth=192.168.227.0/24,10.128.0.0/14
+              PLEX_PREFERENCE_LAN_NETWORKS: LanNetworksBandwidth=192.168.227.0/24,192.168.20.0/24,10.128.0.0/14
             probes:
               liveness:
                 enabled: true
