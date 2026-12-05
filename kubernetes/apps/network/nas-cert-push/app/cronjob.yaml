@@ -45,7 +45,9 @@ spec:
                 - -c
                 - |
                   set -eu
-                  leaf() { awk '/-----BEGIN CERTIFICATE-----/{n++} n==1' | tr -d ' \r\n' | sed 's/-----END CERTIFICATE-----.*/-----END CERTIFICATE-----/'; }
+                  # curl's %{certs} prefixes the PEM with "Cert:" and follows it with
+                  # more text, so cut the first certificate out by its markers.
+                  leaf() { awk '{sub(/^.*-----BEGIN CERTIFICATE-----/,"-----BEGIN CERTIFICATE-----")} /-----BEGIN CERTIFICATE-----/{n++} n==1{print} n==1&&/-----END CERTIFICATE-----/{exit}' | tr -d ' \r\n'; }
                   served() { curl -fsS --max-time 20 -o /dev/null -w '%{certs}' "$NAS/" | leaf; }
                   want=$(leaf < /tls/tls.crt)
                   if [ "$(served)" = "$want" ]; then
