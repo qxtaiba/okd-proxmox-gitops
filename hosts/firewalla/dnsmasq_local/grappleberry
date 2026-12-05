@@ -1,0 +1,7 @@
+# grappleberry.xyz is answered here for the whole LAN, cluster included:
+# the bastion forwards everything outside grappleberry.k8s.local to this box.
+address=/grappleberry.xyz/192.168.227.205
+address=/nas.grappleberry.xyz/192.168.227.164
+address=/pve.grappleberry.xyz/192.168.227.195
+address=/fw.grappleberry.xyz/192.168.227.1
+address=/bastion.grappleberry.xyz/192.168.227.20
