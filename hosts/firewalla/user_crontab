@@ -1,0 +1,6 @@
+# Weekly Docker cleanup - Sunday 4 AM
+0 4 * * 0 /usr/bin/docker system prune -f >> /tmp/docker-prune.log 2>&1
+# Weekly UniFi restart to reset memory leaks - Monday 4 AM
+0 4 * * 1 /usr/bin/docker restart unifi >> /tmp/unifi-restart.log 2>&1
+# Keep the UniFi docker subnet routable (Firewalla DockerSensor re-adds the route only while it is in this set)
+*/5 * * * * sudo ipset add -! docker_lan_routable_net_set 172.16.1.0/24; sudo ipset add -! docker_wan_routable_net_set 172.16.1.0/24

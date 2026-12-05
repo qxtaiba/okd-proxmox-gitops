@@ -1,0 +1,2 @@
+# The OKD cluster zone lives on the bastion; send it there.
+server=/grappleberry.k8s.local/192.168.227.20
