@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/cronjob_v1.json
+---
+# Installs the *.grappleberry.xyz certificate on the Synology (DSM) whenever
+# cert-manager has renewed it. DSM can't renew a DNS-01 certificate itself,
+# and this needs no Cloudflare token on the NAS. The import replaces DSM's
+# default certificate entry (id aZQBxp) in place, so every service bound to it
+# follows.
+#
+# The API call verifies DSM's certificate against the system CAs, so it only
+# works while the installed certificate is still valid. If it ever lapses,
+# repeat the same import once with curl -k.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nas-cert-push
+spec:
+  schedule: "20 4 * * *"
+  timeZone: Asia/Dubai
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: push
+              image: quay.io/curl/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+              envFrom:
+                - secretRef:
+                    name: nas-cert-push-secret
+              env:
+                - name: NAS
+                  value: https://nas.grappleberry.xyz:5001
+                - name: CERT_ID
+                  value: aZQBxp
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -eu
+                  leaf() { awk '/-----BEGIN CERTIFICATE-----/{n++} n==1' | tr -d ' \r\n' | sed 's/-----END CERTIFICATE-----.*/-----END CERTIFICATE-----/'; }
+                  served() { curl -fsS --max-time 20 -o /dev/null -w '%{certs}' "$NAS/" | leaf; }
+                  want=$(leaf < /tls/tls.crt)
+                  if [ "$(served)" = "$want" ]; then
+                    echo "nas already serves the current certificate"
+                    exit 0
+                  fi
+                  awk '/-----BEGIN CERTIFICATE-----/{n++} n==1' /tls/tls.crt > /tmp/cert.pem
+                  awk '/-----BEGIN CERTIFICATE-----/{n++} n>1' /tls/tls.crt > /tmp/chain.pem
+                  api="$NAS/webapi/entry.cgi"
+                  sid=$(curl -fsS --max-time 20 -d "api=SYNO.API.Auth&version=6&method=login&format=sid" \
+                    --data-urlencode "account=$DSM_USER" --data-urlencode "passwd=$DSM_PASSWORD" "$api" \
+                    | sed -n 's/.*"sid":"\([^"]*\)".*/\1/p')
+                  [ -n "$sid" ] || { echo "dsm login failed"; exit 1; }
+                  trap 'curl -fsS --max-time 20 -o /dev/null -d "api=SYNO.API.Auth&version=6&method=logout&_sid=$sid" "$api" || true' EXIT
+                  out=$(curl -fsS --max-time 60 -X POST "$api?api=SYNO.Core.Certificate&method=import&version=1&_sid=$sid" \
+                    -F "key=@/tls/tls.key" -F "cert=@/tmp/cert.pem" -F "inter_cert=@/tmp/chain.pem" \
+                    -F "id=$CERT_ID" -F "desc=grappleberry-xyz-tls" -F "as_default=true")
+                  echo "$out" | grep -q '"success":true' || { echo "dsm import failed: $out"; exit 1; }
+                  sleep 20
+                  [ "$(served)" = "$want" ] || { echo "nas still serves the old certificate"; exit 1; }
+                  echo "nas certificate updated"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: tls
+                  mountPath: /tls
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi
+          volumes:
+            - name: tls
+              secret:
+                secretName: grappleberry-xyz-tls
+            - name: tmp
+              emptyDir:
+                medium: Memory
