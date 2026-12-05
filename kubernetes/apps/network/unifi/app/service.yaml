@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/service.json
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: unifi-proxy
+spec:
+  selector:
+    app.kubernetes.io/name: unifi-proxy
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

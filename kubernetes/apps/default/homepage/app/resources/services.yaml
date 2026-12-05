@@ -78,11 +78,11 @@
 - Infrastructure:
     - Proxmox:
         icon: proxmox.png
-        href: https://proxmox.grappleberry.xyz:8006
+        href: https://pve.grappleberry.xyz:8006
         description: Hypervisor
         widget:
           type: proxmox
-          url: https://proxmox.grappleberry.xyz:8006
+          url: https://pve.grappleberry.xyz:8006
           username: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_ID}}"
           password: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_SECRET}}"
           fields: ["vms", "resources.cpu", "resources.mem"]

@@ -7,7 +7,7 @@
 # failure that kills all three replicas and etcd at once is the host NVMe,
 # so its health has to be scraped from the host itself.
 #
-# host side (one-time, on proxmox.grappleberry.xyz):
+# host side (one-time, on pve.grappleberry.xyz):
 #   1. download smartctl_exporter (v0.14.x) from
 #      https://github.com/prometheus-community/smartctl_exporter/releases
 #      into /usr/local/bin/smartctl_exporter

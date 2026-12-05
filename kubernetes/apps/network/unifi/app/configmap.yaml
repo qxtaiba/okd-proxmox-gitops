@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/configmap.json
+---
+# The UniFi controller runs in Docker on the Firewalla (172.16.1.2:8443) with
+# a self-signed certificate. A reencrypt Route would check it against the
+# Service's name and fail, so this proxy verifies it by pinning that exact
+# certificate instead. If the controller regenerates it, replace unifi.pem.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: unifi-proxy
+data:
+  default.conf: |
+    map $http_upgrade $connection_upgrade {
+      default upgrade;
+      ''      close;
+    }
+    server {
+      listen 8080;
+      client_max_body_size 512m;
+      location / {
+        proxy_pass https://172.16.1.2:8443;
+        proxy_ssl_verify on;
+        proxy_ssl_trusted_certificate /etc/nginx/unifi/unifi.pem;
+        proxy_ssl_name UniFi;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 1h;
+      }
+    }
+  unifi.pem: |-
+    -----BEGIN CERTIFICATE-----
+    MIIDfTCCAmWgAwIBAgIEaduqVDANBgkqhkiG9w0BAQsFADBrMQswCQYDVQQGEwJV
+    UzERMA8GA1UECAwITmV3IFlvcmsxETAPBgNVBAcMCE5ldyBZb3JrMRYwFAYDVQQK
+    DA1VYmlxdWl0aSBJbmMuMQ4wDAYDVQQLDAVVbmlGaTEOMAwGA1UEAwwFVW5pRmkw
+    HhcNMjYwNDEyMTQyMTA4WhcNMjgwNzE1MTQyMTA4WjBrMQswCQYDVQQGEwJVUzER
+    MA8GA1UECAwITmV3IFlvcmsxETAPBgNVBAcMCE5ldyBZb3JrMRYwFAYDVQQKDA1V
+    YmlxdWl0aSBJbmMuMQ4wDAYDVQQLDAVVbmlGaTEOMAwGA1UEAwwFVW5pRmkwggEi
+    MA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCmbuMBYePbaMVcp7XRpYz9NYU4
+    Nnu6a3OTH2G5aajlYZdz3JaKstJm9rY8HFAFCTNnB9L/LvwfVzkQ4HFZPkYt3ND7
+    m3THOMhhf1pYcFfwMhVCCKts34eq2dJrKJTb3AfS0sxN+8HoutrLxOlpvTL5xJT/
+    /2FdXhbM0y7h9Shy7h+E0fuzRkFqS9OR+Qchh9ii62yDR9jmQHkz/wcIZXMo49cD
+    6beZ49de2bKVTlHj1hZom6ktxxfsDa07sZ638l8XeRdY4SGB28sKjwdiSczXYV2P
+    I1ka1wjAiZmHZCf93UnQSozVE+ybmu7U2ULkmprWeCVqJMGEXVHY4lCQ50MhAgMB
+    AAGjKTAnMBAGA1UdEQQJMAeCBVVuaUZpMBMGA1UdJQQMMAoGCCsGAQUFBwMBMA0G
+    CSqGSIb3DQEBCwUAA4IBAQBs1WepoouKgWapgPHjhmH374MUhaIujdiOu/aT68Xc
+    m+RV8j6nlSjGojm5rBQJSxtnd5C4+PYX70U6E45IB0nFsTEdPAe7XhmdJXBbHEXU
+    WOVeRBi+NIeZkVstKQWkevlXdOZn3rWlXWBIrHFR296tvv+w6IZkPy8Mjk0PrAWb
+    uSm8cjcp8vOAs7ipUGKSLCDL95WCEEXMhRaza97i+QGeEtwOqsvaTtnH8FGEE+Tt
+    0QphwAlASPFNBK4w8D5Qw1ZeF0wFYAiH47jSobNzuBuyjX7IZcct1CDOGou4U2oo
+    5K6eMoqT+/SUDoRM+wgNbzopAWrUVa9+Fh9rKmAd30fM
+    -----END CERTIFICATE-----
