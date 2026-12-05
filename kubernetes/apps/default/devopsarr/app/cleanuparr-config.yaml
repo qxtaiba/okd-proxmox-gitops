@@ -16,6 +16,9 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 1
+      # Hourly reconciler: the next run repairs a one-off failure, so drop the
+      # finished Job after 2h instead of leaving KubeJobFailed firing for days.
+      ttlSecondsAfterFinished: 7200
       template:
         spec:
           restartPolicy: Never
