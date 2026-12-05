@@ -8,6 +8,11 @@ metadata:
 spec:
   domain: grappleberry.xyz
   replicas: 2
+  # TLS 1.3 only. Key exchange already prefers the hybrid X25519MLKEM768,
+  # which TLS profiles cannot make mandatory.
+  tlsSecurityProfile:
+    type: Modern
+    modern: {}
   defaultCertificate:
     name: grappleberry-xyz-tls
   routeSelector:

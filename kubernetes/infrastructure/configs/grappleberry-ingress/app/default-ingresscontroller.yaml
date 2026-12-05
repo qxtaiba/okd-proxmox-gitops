@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/operator.openshift.io/ingresscontroller_v1.json
+---
+# The installer owns this IngressController; only the TLS profile is managed
+# here. prune is disabled so dropping this file can never delete the router
+# that serves the console and OAuth.
+apiVersion: operator.openshift.io/v1
+kind: IngressController
+metadata:
+  name: default
+  namespace: openshift-ingress-operator
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  tlsSecurityProfile:
+    type: Modern
+    modern: {}
