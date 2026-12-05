@@ -7,6 +7,7 @@ resources:
   - ./rook-ceph
   - ./observability
   - ./default
+  - ./network
   - ./etcd-backup
   - ./openshift-apiserver
   - ./openshift-cluster-node-tuning-operator
