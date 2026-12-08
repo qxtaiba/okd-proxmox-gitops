@@ -25,7 +25,7 @@ spec:
           # Upstream publishes no semver tags (only commit SHAs + latest), so
           # this tracks latest pinned by digest — Renovate's kubernetes
           # manager rolls the digest, which a bare SHA tag can't get.
-          image: ghcr.io/squat/generic-device-plugin:latest@sha256:6fd8023741b24c0302a97153605ff77f4d55535a4b5a8b0c8502b208e8310525
+          image: ghcr.io/squat/generic-device-plugin:latest@sha256:d057111a08c73fb0dee609fbc24666e58d9786732f96d74e05674c989e30c441
           args:
             # Newer builds renamed the default resource domain squat.ai ->
             # devic.es, which silently unpublished squat.ai/tun and left
