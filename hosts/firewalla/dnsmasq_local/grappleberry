@@ -5,3 +5,10 @@ address=/nas.grappleberry.xyz/192.168.227.164
 address=/pve.grappleberry.xyz/192.168.227.195
 address=/fw.grappleberry.xyz/192.168.227.1
 address=/bastion.grappleberry.xyz/192.168.227.20
+# Cloudflare-proxied names go to Cloudflare from the LAN too: Cloudflare publishes
+# HTTPS records (HTTP/3 + ECH) for them, which only its own edge can serve.
+# Update these if the zone ever gets new Cloudflare addresses.
+address=/overseerr.grappleberry.xyz/104.21.58.38
+address=/overseerr.grappleberry.xyz/172.67.155.245
+address=/requests.grappleberry.xyz/104.21.58.38
+address=/requests.grappleberry.xyz/172.67.155.245
