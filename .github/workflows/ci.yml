@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: fluxcd/flux2/action@a5f89e58fdd6ee4e803ab1694c96f7e5b9983a9f # main
+      - uses: fluxcd/flux2/action@6aedc27d4ce7a3966234b8b9be194245ce41103f # main
         with:
           # renovate: datasource=github-releases depName=fluxcd/flux2
           version: v2.10.1
