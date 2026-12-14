@@ -65,7 +65,7 @@ jobs:
       - uses: fluxcd/flux2/action@6aedc27d4ce7a3966234b8b9be194245ce41103f # main
         with:
           # renovate: datasource=github-releases depName=fluxcd/flux2
-          version: v2.10.1
+          version: v2.10.2
       - run: pip install flux-local
       - run: flux-local test --path kubernetes/clusters/production --enable-helm --all-namespaces
   # Every *.bu must render byte-identically to its committed machineconfig.yaml,
