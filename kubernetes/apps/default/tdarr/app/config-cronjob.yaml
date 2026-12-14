@@ -32,7 +32,7 @@ spec:
           containers:
             - name: sync
               # Same image as the server: it ships Node.js, all the script needs.
-              image: ghcr.io/haveagitgat/tdarr:3.10.00@sha256:98137b694eed678f14ebc5f1d594d87ff8086df5cbc04203a15a53d95fe518b7
+              image: ghcr.io/haveagitgat/tdarr:3.13.00@sha256:2a77b7a641e1d9b10e59d51b6cd3d118529f821328be4cefeb08b496704e19fc
               command: ["node", "/config/sync.js"]
               env:
                 - name: TZ
