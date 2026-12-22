@@ -37,7 +37,7 @@ spec:
           effect: "NoSchedule"
       containers:
         - name: x509-certificate-exporter
-          image: docker.io/enix/x509-certificate-exporter:4.2.6@sha256:6c248f1bcb53815d80e254c986a91978e6a552d20bda144cc5b75e4c05a8dafc
+          image: docker.io/enix/x509-certificate-exporter:4.2.7@sha256:2b00f1cc16a0e942a91ca7e6683c796b7fcb0f599a6a5c86b585aa5557ebb92e
           args:
             - --watch-kubeconf=/etc/kubeconfig/localhost.kubeconfig
           resources:
